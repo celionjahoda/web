@@ -565,6 +565,7 @@
         (function () {
             "use strict";
             var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var isTouchDevice = window.matchMedia('(hover: none), (pointer: coarse)').matches;
             var preloader = document.querySelector('.preloader');
 
             /* ---------- Click-to-play YouTube facade ----------
@@ -593,22 +594,32 @@
             });
 
             /* ---------- Reduced motion: skip animation, just show ---------- */
-            if (reduce || typeof gsap === 'undefined') {
+            if (reduce || typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
                 if (preloader) preloader.style.display = 'none';
+                document.documentElement.classList.remove('anim');
                 return;
             }
 
-            gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
+            gsap.registerPlugin(ScrollTrigger);
+            if (typeof ScrollSmoother !== 'undefined') gsap.registerPlugin(ScrollSmoother);
+
+            // ScrollSmoother moves the entire page with transforms. On touch
+            // devices that competes with the browser's native momentum scroll,
+            // causing jank and unreliable ScrollTrigger positions. Keep native
+            // scrolling there, while retaining the reveal animations below.
+            if (isTouchDevice) {
+                ScrollTrigger.config({ ignoreMobileResize: true });
+            } else if (typeof ScrollSmoother !== 'undefined') {
+                ScrollSmoother.create({
+                    wrapper: '#smooth-wrapper',
+                    content: '#smooth-content',
+                    smooth: 1.3,
+                    effects: true,
+                    normalizeScroll: true
+                });
+            }
 
             /* ---------- Smooth scrolling ---------- */
-            ScrollSmoother.create({
-                wrapper: '#smooth-wrapper',
-                content: '#smooth-content',
-                smooth: 1.3,
-                effects: true,
-                normalizeScroll: true
-            });
-
             /* ---------- Custom cursor ---------- */
             var cursor = document.querySelector('.cursor');
             if (cursor && window.matchMedia('(hover: hover)').matches) {
@@ -631,8 +642,8 @@
             /* ---------- On-scroll reveals: text blocks ---------- */
             gsap.utils.toArray('.reveal').forEach(function (el) {
                 gsap.to(el, {
-                    y: 0, opacity: 1, duration: 1, ease: 'power3.out',
-                    scrollTrigger: { trigger: el, start: 'top 88%' }
+                    y: 0, opacity: 1, duration: isTouchDevice ? 0.55 : 1, ease: 'power3.out',
+                    scrollTrigger: { trigger: el, start: 'top 88%', once: true }
                 });
             });
 
@@ -642,15 +653,19 @@
                (overflow:hidden), so nothing overlaps neighbouring text/images. */
             gsap.utils.toArray('.frame').forEach(function (frame) {
                 var img = frame.querySelector('img');
-                var st = { trigger: frame, start: 'top 88%' };
+                var st = { trigger: frame, start: 'top 88%', once: true };
                 gsap.to(frame, {
-                    clipPath: 'inset(0 0 0% 0)', duration: 1.1, ease: 'power3.out',
+                    clipPath: 'inset(0 0 0% 0)', duration: isTouchDevice ? 0.6 : 1.1, ease: 'power3.out',
                     scrollTrigger: st
                 });
-                gsap.to(img, {
-                    scale: 1, duration: 1.5, ease: 'power3.out',
-                    scrollTrigger: st
-                });
+                if (!isTouchDevice) {
+                    gsap.to(img, {
+                        scale: 1, duration: 1.5, ease: 'power3.out',
+                        scrollTrigger: st
+                    });
+                } else {
+                    gsap.set(img, { scale: 1 });
+                }
             });
 
             /* ---------- Intro timeline (preloader → hero) ---------- */
