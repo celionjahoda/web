@@ -15,7 +15,10 @@
     <script>
         (function () {
             var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            if (!reduce) document.documentElement.classList.add('anim');
+            var isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+            // Safari can report reduced motion even when the visitor expects the
+            // site's effects. Its dedicated path below is intentionally light.
+            if (!reduce || isSafari) document.documentElement.classList.add('anim');
         })();
     </script>
 
@@ -235,8 +238,9 @@
             display: block;
             width: 100%;
             height: auto;
-            will-change: transform;
         }
+
+        .anim:not(.safari-native) .frame img { will-change: transform; }
 
         .shot--pair {
             display: grid;
@@ -385,13 +389,19 @@
         }
 
         .anim.safari-native .frame {
-            transition: clip-path .6s ease, -webkit-clip-path .6s ease;
+            clip-path: none;
+            -webkit-clip-path: none;
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity .45s ease, transform .45s ease;
         }
 
         .anim.safari-native .frame.is-visible {
-            clip-path: inset(0 0 0 0);
-            -webkit-clip-path: inset(0 0 0 0);
+            opacity: 1;
+            transform: translateY(0);
         }
+
+        .anim.safari-native .frame img { transform: scale(1); }
 
         .anim.safari-native .hero .line > span { transition: transform .7s ease; }
         .anim.safari-native .hero .eyebrow { transition: opacity .5s ease .12s; }
@@ -451,11 +461,11 @@
                             <span class="project__cat">Brand identita &amp; obalový design</span>
                         </div>
                         <div class="shot">
-                            <div class="frame"><img src="images/1.jpg" alt="ASEMUD logotyp"></div>
+                            <div class="frame"><img loading="lazy" decoding="async" width="1920" height="1080" src="images/1.jpg" alt="ASEMUD logotyp"></div>
                         </div>
                         <div class="shot--pair">
-                            <div class="frame"><img src="images/2.jpg" alt="ASEMUD obaly"></div>
-                            <div class="frame"><img src="images/3.jpg" alt="ASEMUD sáčky na kávu"></div>
+                            <div class="frame"><img loading="lazy" decoding="async" width="960" height="1080" src="images/2.jpg" alt="ASEMUD obaly"></div>
+                            <div class="frame"><img loading="lazy" decoding="async" width="960" height="1080" src="images/3.jpg" alt="ASEMUD sáčky na kávu"></div>
                         </div>
                     </section>
 
@@ -467,11 +477,11 @@
                             <span class="project__cat">Logo, event vizuály &amp; social media</span>
                         </div>
                         <div class="shot">
-                            <div class="frame"><img src="images/4.jpg" alt="NOVÉ logo"></div>
+                            <div class="frame"><img loading="lazy" decoding="async" width="1920" height="1080" src="images/4.jpg" alt="NOVÉ logo"></div>
                         </div>
                         <div class="shot--pair">
-                            <div class="frame"><img src="images/5.jpg" alt="NOVÉ social a tisk"></div>
-                            <div class="frame"><img src="images/6.jpg" alt="NOVÉ plakáty"></div>
+                            <div class="frame"><img loading="lazy" decoding="async" width="960" height="821" src="images/5.jpg" alt="NOVÉ social a tisk"></div>
+                            <div class="frame"><img loading="lazy" decoding="async" width="960" height="821" src="images/6.jpg" alt="NOVÉ plakáty"></div>
                         </div>
                     </section>
 
@@ -483,11 +493,11 @@
                             <span class="project__cat">Retail elektroniky — kampaně, bannery, tisk &amp; OOH</span>
                         </div>
                         <div class="shot">
-                            <div class="frame"><img src="images/7.jpg" alt="iSpace Black Friday billboard"></div>
+                            <div class="frame"><img loading="lazy" decoding="async" width="1920" height="934" src="images/7.jpg" alt="iSpace Black Friday billboard"></div>
                         </div>
                         <div class="shot--pair">
-                            <div class="frame"><img src="images/8.jpg" alt="iSpace bannery"></div>
-                            <div class="frame"><img src="images/9.jpg" alt="iSpace kampaňové bannery"></div>
+                            <div class="frame"><img loading="lazy" decoding="async" width="960" height="976" src="images/8.jpg" alt="iSpace bannery"></div>
+                            <div class="frame"><img loading="lazy" decoding="async" width="960" height="976" src="images/9.jpg" alt="iSpace kampaňové bannery"></div>
                         </div>
                     </section>
 
@@ -499,12 +509,12 @@
                             <span class="project__cat">Plakáty &amp; vizuály — Travis Scott, Ken Carson, Lancey Foux, KVIFF</span>
                         </div>
                         <div class="shot--pair">
-                            <div class="frame"><img src="images/10.jpg" alt="Travis Scott afterparty plakát"></div>
-                            <div class="frame"><img src="images/11.jpg" alt="Event plakát"></div>
+                            <div class="frame"><img loading="lazy" decoding="async" width="960" height="1200" src="images/10.jpg" alt="Travis Scott afterparty plakát"></div>
+                            <div class="frame"><img loading="lazy" decoding="async" width="960" height="1200" src="images/11.jpg" alt="Event plakát"></div>
                         </div>
                         <div class="shot--pair">
-                            <div class="frame"><img src="images/12.jpg" alt="Event plakát"></div>
-                            <div class="frame"><img src="images/13.jpg" alt="Event plakát"></div>
+                            <div class="frame"><img loading="lazy" decoding="async" width="960" height="1200" src="images/12.jpg" alt="Event plakát"></div>
+                            <div class="frame"><img loading="lazy" decoding="async" width="960" height="1200" src="images/13.jpg" alt="Event plakát"></div>
                         </div>
                     </section>
 
@@ -516,14 +526,14 @@
                             <span class="project__cat">Šperkařská značka — brand identita &amp; obaly</span>
                         </div>
                         <div class="shot">
-                            <div class="frame"><img src="images/14.jpg" alt="KRAFORI logo"></div>
+                            <div class="frame"><img loading="lazy" decoding="async" width="1920" height="1080" src="images/14.jpg" alt="KRAFORI logo"></div>
                         </div>
                         <div class="shot--pair">
-                            <div class="frame"><img src="images/15.jpg" alt="KRAFORI vizuál"></div>
-                            <div class="frame"><img src="images/16.jpg" alt="KRAFORI vizuál"></div>
+                            <div class="frame"><img loading="lazy" decoding="async" width="960" height="821" src="images/15.jpg" alt="KRAFORI vizuál"></div>
+                            <div class="frame"><img loading="lazy" decoding="async" width="960" height="821" src="images/16.jpg" alt="KRAFORI vizuál"></div>
                         </div>
                         <div class="shot">
-                            <div class="frame"><img src="images/17.jpg" alt="KRAFORI obaly na šperky"></div>
+                            <div class="frame"><img loading="lazy" decoding="async" width="1920" height="638" src="images/17.jpg" alt="KRAFORI obaly na šperky"></div>
                         </div>
                     </section>
 
@@ -536,7 +546,7 @@
                         </div>
                         <div class="shot reveal">
                             <div class="video" data-yt="P6bvqurE6dQ">
-                                <img src="images/passout.jpg" alt="ATM Benny — Pass Out (videoklip)">
+                                <img loading="lazy" decoding="async" width="1440" height="1080" src="images/passout.jpg" alt="ATM Benny — Pass Out (videoklip)">
                                 <button class="video__play" aria-label="Přehrát video"></button>
                             </div>
                         </div>
@@ -657,12 +667,7 @@
 
             /* ---------- Safari: use native, reliable viewport reveals ---------- */
             if (isSafari) {
-                if (reduce) {
-                    if (preloader) preloader.style.display = 'none';
-                    document.documentElement.classList.remove('anim');
-                } else {
-                    startSafariAnimations();
-                }
+                startSafariAnimations();
                 return;
             }
 
