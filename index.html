@@ -364,7 +364,10 @@
 
         /* ---------- Initial hidden states (JS-driven reveal) ---------- */
         .anim .reveal { opacity: 0; transform: translateY(55px); }
-        .anim .frame { clip-path: inset(0 0 100% 0); }
+        .anim .frame {
+            clip-path: inset(0 0 100% 0);
+            -webkit-clip-path: inset(0 0 100% 0);
+        }
         .anim .frame img { transform: scale(1.25); }
         .anim .hero-title .line > span { transform: translateY(110%); }
         .anim .hero .eyebrow { opacity: 0; }
@@ -566,6 +569,8 @@
             "use strict";
             var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             var isTouchDevice = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+            var isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+            var useNativeScroll = isTouchDevice || isSafari;
             var preloader = document.querySelector('.preloader');
 
             /* ---------- Click-to-play YouTube facade ----------
@@ -607,7 +612,7 @@
             // devices that competes with the browser's native momentum scroll,
             // causing jank and unreliable ScrollTrigger positions. Keep native
             // scrolling there, while retaining the reveal animations below.
-            if (isTouchDevice) {
+            if (useNativeScroll) {
                 ScrollTrigger.config({ ignoreMobileResize: true });
             } else if (typeof ScrollSmoother !== 'undefined') {
                 ScrollSmoother.create({
@@ -655,10 +660,11 @@
                 var img = frame.querySelector('img');
                 var st = { trigger: frame, start: 'top 88%', once: true };
                 gsap.to(frame, {
-                    clipPath: 'inset(0 0 0% 0)', duration: isTouchDevice ? 0.6 : 1.1, ease: 'power3.out',
+                    clipPath: 'inset(0 0 0% 0)', webkitClipPath: 'inset(0 0 0% 0)',
+                    duration: useNativeScroll ? 0.6 : 1.1, ease: 'power3.out',
                     scrollTrigger: st
                 });
-                if (!isTouchDevice) {
+                if (!useNativeScroll) {
                     gsap.to(img, {
                         scale: 1, duration: 1.5, ease: 'power3.out',
                         scrollTrigger: st
