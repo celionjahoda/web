@@ -373,6 +373,33 @@
         .anim .hero .eyebrow { opacity: 0; }
         .anim .hero .lead { opacity: 0; transform: translateY(30px); }
 
+        /* Safari uses this lightweight, native reveal path instead of
+           ScrollTrigger. It avoids Safari's occasional missed scroll updates. */
+        .anim.safari-native .reveal {
+            transition: opacity .55s ease, transform .55s ease;
+        }
+
+        .anim.safari-native .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .anim.safari-native .frame {
+            transition: clip-path .6s ease, -webkit-clip-path .6s ease;
+        }
+
+        .anim.safari-native .frame.is-visible {
+            clip-path: inset(0 0 0 0);
+            -webkit-clip-path: inset(0 0 0 0);
+        }
+
+        .anim.safari-native .hero .line > span { transition: transform .7s ease; }
+        .anim.safari-native .hero .eyebrow { transition: opacity .5s ease .12s; }
+        .anim.safari-native .hero .lead { transition: opacity .55s ease .2s, transform .55s ease .2s; }
+        .anim.safari-native .hero.hero-ready .line > span { transform: translateY(0); }
+        .anim.safari-native .hero.hero-ready .eyebrow { opacity: 1; }
+        .anim.safari-native .hero.hero-ready .lead { opacity: 1; transform: translateY(0); }
+
         /* ---------- Responsive ---------- */
         @media (max-width: 640px) {
             .wrap { padding: 0 20px; }
@@ -573,6 +600,36 @@
             var useNativeScroll = isTouchDevice || isSafari;
             var preloader = document.querySelector('.preloader');
 
+            function startSafariAnimations() {
+                var root = document.documentElement;
+                var hero = document.querySelector('.hero');
+                var items = document.querySelectorAll('.reveal, .frame');
+
+                root.classList.add('safari-native');
+                if (hero) requestAnimationFrame(function () { hero.classList.add('hero-ready'); });
+
+                if (preloader) {
+                    preloader.style.transition = 'transform .55s cubic-bezier(.76,0,.24,1)';
+                    requestAnimationFrame(function () { preloader.style.transform = 'translateY(-100%)'; });
+                    window.setTimeout(function () { preloader.style.display = 'none'; }, 600);
+                }
+
+                if (!('IntersectionObserver' in window)) {
+                    items.forEach(function (item) { item.classList.add('is-visible'); });
+                    return;
+                }
+
+                var observer = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (!entry.isIntersecting) return;
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    });
+                }, { rootMargin: '0px 0px -12% 0px', threshold: 0.01 });
+
+                items.forEach(function (item) { observer.observe(item); });
+            }
+
             /* ---------- Click-to-play YouTube facade ----------
                Inline embeds need a real http(s) origin; YouTube throws
                "Error 153" from file:// or localhost. So on local review we
@@ -597,6 +654,17 @@
                     box.appendChild(f);
                 });
             });
+
+            /* ---------- Safari: use native, reliable viewport reveals ---------- */
+            if (isSafari) {
+                if (reduce) {
+                    if (preloader) preloader.style.display = 'none';
+                    document.documentElement.classList.remove('anim');
+                } else {
+                    startSafariAnimations();
+                }
+                return;
+            }
 
             /* ---------- Reduced motion: skip animation, just show ---------- */
             if (reduce || typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') {
