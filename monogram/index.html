@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monogram</title>
+  <meta name="description" content="Pražská skupina Monogram působí na české i zahraniční hudební scéně již přes 30 let.">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.jakubjahoda.cz/monogram/">
+  <meta property="og:title" content="Monogram">
+  <meta property="og:description" content="Pražská skupina Monogram působí na české i zahraniční hudební scéně již přes 30 let.">
+  <meta property="og:image" content="https://celionjahoda.github.io/monogram-web/assets/img/foto/monogram_4.jpg">
+  <link rel="icon" href="https://celionjahoda.github.io/monogram-web/assets/img/favicon.svg" type="image/svg+xml">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  </style>
+</head>
+<body>
+  <!-- Web Monogramu žije v repozitáři monogram-web. Tady se jen zobrazuje, takže je vždy aktuální. -->
+  <iframe id="web" src="https://celionjahoda.github.io/monogram-web/" title="Monogram" allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write"></iframe>
+  <script>
+    // Odkaz na konkrétní část, třeba /monogram/#kontakt
+    if (location.hash) document.getElementById("web").src += location.hash;
+  </script>
+</body>
+</html>
