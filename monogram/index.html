@@ -19,10 +19,29 @@
 </head>
 <body>
   <!-- Web Monogramu žije v repozitáři monogram-web. Tady se jen zobrazuje, takže je vždy aktuální. -->
-  <iframe id="web" src="https://celionjahoda.github.io/monogram-web/" title="Monogram" allow="autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write"></iframe>
   <script>
-    // Odkaz na konkrétní část, třeba /monogram/#kontakt
-    if (location.hash) document.getElementById("web").src += location.hash;
+    const site = "https://celionjahoda.github.io";
+    // /monogram/#hudba otevře rovnou stránku hudba.html
+    const page = () => (/^#[a-z0-9-]+$/.test(location.hash) ? location.hash.slice(1) : "index");
+    // Číslo se mění každou minutu, aby prohlížeč neukázal starou verzi z mezipaměti
+    const address = () => `${site}/monogram-web/${page()}.html?t=${Math.floor(Date.now() / 60000)}`;
+
+    const frame = document.createElement("iframe");
+    frame.title = "Monogram";
+    frame.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture; clipboard-write";
+    frame.src = address();
+    document.body.append(frame);
+
+    // Web hlásí, která stránka je otevřená, a podle toho se upraví adresa nahoře
+    addEventListener("message", (e) => {
+      if (e.origin !== site || e.source !== frame.contentWindow) return;
+      const name = e.data && e.data.monogramPage;
+      if (typeof name !== "string" || !/^[a-z0-9-]+$/.test(name)) return;
+      history.replaceState(null, "", name === "index" ? location.pathname : `#${name}`);
+      if (typeof e.data.title === "string") document.title = e.data.title;
+    });
+    addEventListener("hashchange", () => frame.contentWindow.location.replace(address()));
   </script>
+  <noscript><iframe src="https://celionjahoda.github.io/monogram-web/" title="Monogram"></iframe></noscript>
 </body>
 </html>
